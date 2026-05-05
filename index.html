@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Camila & David 💖</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* PANTALLA INICIAL */
+.start-screen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #0f0c29, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    flex-direction: column;
+}
+
+/* BOTÓN WHATSAPP */
+.open-btn {
+    background: #25D366;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 30px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #25D366;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 10px #25D366; }
+    50% { box-shadow: 0 0 25px #25D366; }
+    100% { box-shadow: 0 0 10px #25D366; }
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* CENTRO */
+.center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+}
+
+/* SCORE */
+.score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+}
+
+/* HEART GAME */
+.heart {
+    position: absolute;
+    font-size: 22px;
+    cursor: pointer;
+    animation: fall linear;
+}
+
+@keyframes fall {
+    from { transform: translateY(-10vh); }
+    to { transform: translateY(110vh); }
+}
+
+/* POPUP */
+.popup {
+    position: absolute;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    animation: fade 2s forwards;
+}
+
+@keyframes fade {
+    to { opacity: 0; transform: translateY(-20px); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PANTALLA INICIAL -->
+<div class="start-screen" id="start">
+    <div class="open-btn" onclick="startExperience()">
+        💬 Ábreme Amor 💖
+    </div>
+</div>
+
+<canvas id="space"></canvas>
+
+<div class="center">
+    <h1>Camila 💖 David</h1>
+    <div>Nuestro amor en el universo ✨</div>
+</div>
+
+<div class="score">💞 Puntos: <span id="points">0</span></div>
+
+<!-- MÚSICA -->
+<iframe id="music" width="0" height="0"
+src=""
+allow="autoplay"></iframe>
+
+<script>
+// INICIAR
+function startExperience(){
+    document.getElementById("start").style.display="none";
+
+    document.getElementById("music").src =
+    "https://www.youtube.com/embed/I19hf_IAtFs?autoplay=1&loop=1&playlist=I19hf_IAtFs";
+}
+
+// CANVAS
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+    stars.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        size:Math.random()*2,
+        speed:Math.random()
+    });
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+
+    stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fill();
+        s.y+=s.speed;
+        if(s.y>canvas.height)s.y=0;
+    });
+
+    requestAnimationFrame(draw);
+}
+draw();
+
+// MENSAJES IA
+const w1=["Eres","Siempre","Mi"];
+const w2=["amor","universo","todo"];
+const w3=["perfecto","infinito","hermoso"];
+
+function msg(){
+    return w1[Math.random()*w1.length|0]+" "+
+           w2[Math.random()*w2.length|0]+" "+
+           w3[Math.random()*w3.length|0]+" 💖";
+}
+
+// POPUP
+function popup(x,y,text){
+    let p=document.createElement("div");
+    p.className="popup";
+    p.innerText=text;
+    p.style.left=x+"px";
+    p.style.top=y+"px";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2000);
+}
+
+canvas.onclick=e=>{
+    popup(e.clientX,e.clientY,msg());
+};
+
+// JUEGO
+let points=0;
+function update(){
+    document.getElementById("points").innerText=points;
+}
+
+function spawn(){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerText="💖";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=(3+Math.random()*3)+"s";
+
+    h.onclick=()=>{
+        points++;
+        update();
+        popup(parseInt(h.style.left),100,"+1 💕");
+        h.remove();
+    };
+
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+}
+
+setInterval(spawn,1000);
+</script>
+
+</body>
+</html>
